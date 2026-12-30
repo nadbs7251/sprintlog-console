@@ -2,7 +2,6 @@
  * 자료형 연습 파일 — 범위, 넘침, 리터럴, 실수 오차, 문자와 숫자.
  */
 public class TypesPractice {
-
     public static void main(String[] args) {
         System.out.println("[1] 정수 자료형의 범위");
         System.out.println("byte  최댓값: " + Byte.MAX_VALUE);
