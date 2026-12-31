@@ -16,11 +16,25 @@ public class SprintLogApp {
         char[] focusGrades = new char[maxRecords];
         boolean[] publicFlags = new boolean[maxRecords];
 
+        String[] dayNames = {"월", "화", "수", "목", "금", "토", "일"};
+        int[][] weeklyMinutes = {
+                {60, 90, 0, 45, 120, 30, 0}, // 월 ~ 금
+                {0, 0, 0, 0, 0, 0, 0}
+        };
+
+        System.out.println("=== SprintLog ===");
+        int today;
+        do {
+            System.out.println("오늘 요일(1 -> 월 ~ 7 -> 일): ");
+            today = Integer.parseInt(sc.nextLine()); // 사용자가 입력한 문자를 정수로 변환해서 넣음
+        } while (today < 1 || today > 7);
+
         while (true) {
             System.out.println();
             System.out.println("1. 학습 기록 추가");
             System.out.println("2. 오늘 요약 보기");
             System.out.println("3. 기록 목록 보기");
+            System.out.println("4. 주간 학습표 보기");
             System.out.println("0. 종료");
             System.out.print("메뉴를 고르세요: ");
             int menu = Integer.parseInt(sc.nextLine());
@@ -37,7 +51,6 @@ public class SprintLogApp {
                         System.out.println("기록은 " + titles.length + "개까지만 담을 수 있습니다.");
                         continue;
                     }
-                    System.out.println("=== SprintLog ===");
                     System.out.print("오늘 공부한 내용: ");
                     String title = sc.nextLine();
                     System.out.print("기록 종류 (1. 강의, 2. 실습, 3. 독서): ");
@@ -152,17 +165,39 @@ public class SprintLogApp {
                     System.out.println();
                     System.out.println("[기록 목록]");
                     for (int i = 0; i < recordCount; i++) {
-                        System.out.printf("%d. %s - %d분 (집중도: %C)", i+1, titles[i], studyMinutes[i], focusGrades[i]);
+                        System.out.printf("%d. %s - %d분 (집중도: %C)", i + 1, titles[i], studyMinutes[i], focusGrades[i]);
                         if (publicFlags[i]) {
                             System.out.print(" 공개");
                         }
                         System.out.println();
                     }
                 }
+                case 4 -> {
+                    weeklyMinutes[1][today - 1] = totalMinutes;
+                    System.out.println();
+                    System.out.println("[주간 학습표(분)]");
+                    for (String dayName : dayNames) {
+                        System.out.println("\t" + dayName);
+                    }
+                    System.out.println("\t합계");
+
+                    for (int week = 0; week < weeklyMinutes.length; week++) {
+                        if (week == 0) {
+                            System.out.println("지난 주");
+                        } else {
+                            System.out.println("이번 주");
+                        }
+                        int weekTotal = 0;
+                        for (int dayMinutes : weeklyMinutes[week]) {
+                            System.out.println("\t" + dayMinutes);
+                            weekTotal += dayMinutes;
+                        }
+                        System.out.println("\t" + weekTotal);
+                    }
+
+                }
                 default -> System.out.println("없는 메뉴입니다. 다시 골라 주세요.");
             }
         }
-
-
     }
 }
