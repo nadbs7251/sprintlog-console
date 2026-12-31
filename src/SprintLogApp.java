@@ -9,10 +9,18 @@ public class SprintLogApp {
         int totalMinutes = 0; // 오늘 기록한 학습 시간 합계
         int recordCount = 0; // 오늘 기록한 개수
 
+        int maxRecords = 10;
+        String[] titles = new String[maxRecords];
+        int[] typeCodes = new int[maxRecords];
+        int[] studyMinutes = new int[maxRecords];
+        char[] focusGrades = new char[maxRecords];
+        boolean[] publicFlags = new boolean[maxRecords];
+
         while (true) {
             System.out.println();
             System.out.println("1. 학습 기록 추가");
             System.out.println("2. 오늘 요약 보기");
+            System.out.println("3. 기록 목록 보기");
             System.out.println("0. 종료");
             System.out.print("메뉴를 고르세요: ");
             int menu = Integer.parseInt(sc.nextLine());
@@ -25,10 +33,14 @@ public class SprintLogApp {
 
             switch (menu) {
                 case 1 -> {
+                    if (recordCount == titles.length) {
+                        System.out.println("기록은 " + titles.length + "개까지만 담을 수 있습니다.");
+                        continue;
+                    }
                     System.out.println("=== SprintLog ===");
                     System.out.print("오늘 공부한 내용: ");
                     String title = sc.nextLine();
-                    System.out.print("기록 종류 (1. 강의 2. 실습 3. 독서): ");
+                    System.out.print("기록 종류 (1. 강의, 2. 실습, 3. 독서): ");
                     int typeCode = Integer.parseInt(sc.nextLine());
                     System.out.print("학습 시간(분): ");
                     int minutes = Integer.parseInt(sc.nextLine());
@@ -36,9 +48,9 @@ public class SprintLogApp {
                         System.out.println("학습 시간은 1분 이상이어야 합니다. 메뉴로 돌아갑니다.");
                         continue; // while 문에서 continue는 증감식 동작이 아니라 반복문 처음으로 돌아갑니다.
                     }
-                    String gradeInput; // 주소가 들어있기 때문에 ==으로 비교하면 안됨
-                    do { // 일단 한 번은 동작 보장
-                        System.out.print("집중도 (A, B, C): ");
+                    String gradeInput;
+                    do {
+                        System.out.print("집중도(A, B, C): ");
                         gradeInput = sc.nextLine();
                     } while (!gradeInput.equals("A") && !gradeInput.equals("B") && !gradeInput.equals("C"));
                     char focusGrade = gradeInput.charAt(0);
@@ -50,7 +62,7 @@ public class SprintLogApp {
                     int hours = minutes / 60;                              // ① 산술
                     int restMinutes = minutes % 60;                        // ① 산술
 
-                    // 괄호 안에는 정수(int), char, 문자열, enum 타입만 들어갈 수 있음 (실수 안됨!)
+                    // switch 괄호 안에는 정수(int), char, 문자열, enum 타입만 들어갈 수 있음 (실수 안됨!)
                     String typeName = switch (typeCode) {
                         case 1 -> "강의";
                         case 2 -> "실습";
@@ -68,8 +80,15 @@ public class SprintLogApp {
                     } else {
                         studyLevel = "맛보기 학습";
                     }
+
+                    titles[recordCount] = title;
+                    typeCodes[recordCount] = typeCode;
+                    studyMinutes[recordCount] = minutes;
+                    focusGrades[recordCount] = focusGrade;
+                    publicFlags[recordCount] = isPublic;
+
                     totalMinutes += minutes;
-                    recordCount ++;
+                    recordCount++;
 
                     // 출력
                     System.out.println();
@@ -91,6 +110,7 @@ public class SprintLogApp {
                     if (focusGrade == 'C' || minutes < 30) {
                         System.out.println("복습 추천: 내일 한번 더 훑어보세요.");
                     }
+
                 }
                 case 2 -> {
                     if (recordCount == 0) {
@@ -112,7 +132,7 @@ public class SprintLogApp {
                             if (i < filled) {
                                 System.out.print("■");
                             } else {
-                                System.out.println("□");
+                                System.out.print("□");
                             }
                         }
                         System.out.println();
@@ -121,10 +141,28 @@ public class SprintLogApp {
                         } else {
                             System.out.println("목표까지 남은 시간: " + (dailyGoalMinutes - totalMinutes) + "분");
                         }
+
+                    }
+                }
+                case 3 -> {
+                    if (recordCount == 0) {
+                        System.out.println("아직 오늘 기록이 없습니다.");
+                        continue;
+                    }
+                    System.out.println();
+                    System.out.println("[기록 목록]");
+                    for (int i = 0; i < recordCount; i++) {
+                        System.out.printf("%d. %s - %d분 (집중도: %C)", i+1, titles[i], studyMinutes[i], focusGrades[i]);
+                        if (publicFlags[i]) {
+                            System.out.print(" 공개");
+                        }
+                        System.out.println();
                     }
                 }
                 default -> System.out.println("없는 메뉴입니다. 다시 골라 주세요.");
             }
         }
+
+
     }
 }
